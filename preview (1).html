@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muthumariyamman Temple</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  font-family:'Yatra One', cursive;
+  text-align:center;
+  background:url('kali.jpg') no-repeat center center fixed;
+  background-size:cover;
+  color:#4b0000;
+}
+
+header {
+  background:rgba(139,0,0,0.8);
+  color:#ffd700;
+  padding:20px;
+  font-size:28px;
+}
+
+.container {
+  padding:20px;
+  background:rgba(255,248,220,0.9);
+  margin:20px auto;
+  width:90%;
+  border-radius:15px;
+}
+
+iframe {
+  width:100%;
+  height:300px;
+  border-radius:10px;
+}
+
+.button {
+  margin:10px;
+  padding:10px 20px;
+  background:#8b0000;
+  color:#ffd700;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.gallery {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:10px;
+}
+
+.gallery img {
+  width:100%;
+  border-radius:10px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td {
+  border:1px solid #ccc;
+  padding:8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🔱 Sri Muthumariyamman Temple 🔱</header>
+
+<!-- ADMIN -->
+<div class="container">
+<button class="button" onclick="showAdmin()">🔐 Admin Login</button>
+</div>
+
+<!-- LOCATION -->
+<div class="container">
+<h2>Temple Location</h2>
+<iframe src="https://www.google.com/maps?q=Salem+Tamil+Nadu&output=embed"></iframe>
+</div>
+
+<!-- GALLERY -->
+<div class="container">
+<h2>📸 Temple Gallery</h2>
+
+<input type="file" id="imageUpload" accept="image/*">
+<button class="button" onclick="uploadImage()">⬆ Upload Photo</button>
+
+<div class="gallery" id="galleryContainer"></div>
+</div>
+
+<!-- DONATE -->
+<div class="container">
+<h2>Donate</h2>
+<button class="button" onclick="openPopup()">💳 Donate Now</button>
+</div>
+
+<!-- POPUP -->
+<div id="popup" style="display:none; background:white; padding:20px; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); border-radius:15px;">
+<h3>Donation</h3>
+<input type="text" id="name" placeholder="Name"><br><br>
+<input type="number" id="amount" placeholder="Amount ₹"><br><br>
+<button class="button" onclick="payNow()">📲 UPI Pay</button>
+<button class="button" onclick="saveDonation()">💾 Save</button>
+<button class="button" onclick="closePopup()">❌ Close</button>
+</div>
+
+<!-- RECORDS -->
+<div class="container">
+<h2>Donation Records</h2>
+
+<button class="button" onclick="downloadCSV()">📥 Download</button>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Amount</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody id="donationTable"></tbody>
+</table>
+</div>
+
+<script>
+
+// ===== POPUP =====
+function openPopup(){
+  document.getElementById('popup').style.display='block';
+}
+
+function closePopup(){
+  document.getElementById('popup').style.display='none';
+}
+
+// ===== DONATION =====
+function saveDonation(){
+  const name=document.getElementById('name').value;
+  const amount=document.getElementById('amount').value;
+  const date=new Date().toLocaleDateString();
+
+  if(name && amount){
+    let data=JSON.parse(localStorage.getItem('donations')||'[]');
+    data.push({name,amount,date});
+    localStorage.setItem('donations',JSON.stringify(data));
+    loadDonations();
+    alert("Thank you 🙏");
+  }
+}
+
+function loadDonations(){
+  let table=document.getElementById('donationTable');
+  table.innerHTML='';
+  let data=JSON.parse(localStorage.getItem('donations')||'[]');
+
+  data.forEach(d=>{
+    let row=table.insertRow();
+    row.insertCell(0).innerText=d.name;
+    row.insertCell(1).innerText="₹"+d.amount;
+    row.insertCell(2).innerText=d.date;
+  });
+}
+
+// ===== DOWNLOAD =====
+function downloadCSV(){
+  let data=JSON.parse(localStorage.getItem('donations')||'[]');
+
+  let csv="Name,Amount,Date\n";
+  data.forEach(d=>{
+    csv+=`${d.name},${d.amount},${d.date}\n`;
+  });
+
+  let blob=new Blob([csv]);
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download="donations.csv";
+  a.click();
+}
+
+// ===== GALLERY =====
+function loadGallery(){
+  let gallery=document.getElementById('galleryContainer');
+  gallery.innerHTML='';
+
+  let images=JSON.parse(localStorage.getItem('gallery')||'[]');
+
+  images.forEach(img=>{
+    let image=document.createElement('img');
+    image.src=img;
+    gallery.appendChild(image);
+  });
+}
+
+function uploadImage(){
+  let file=document.getElementById('imageUpload').files[0];
+
+  if(!file) return alert("Select image");
+
+  let reader=new FileReader();
+  reader.onload=function(e){
+    let images=JSON.parse(localStorage.getItem('gallery')||'[]');
+    images.push(e.target.result);
+    localStorage.setItem('gallery',JSON.stringify(images));
+    loadGallery();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===== ADMIN =====
+function showAdmin(){
+  let user=prompt("User:");
+  let pass=prompt("Password:");
+
+  if(user==="mariyamman" && pass==="mariyamman"){
+    alert("Admin Login Success 👑");
+  } else {
+    alert("Wrong Login");
+  }
+}
+
+// ===== UPI =====
+function payNow(){
+  let amount=document.getElementById('amount').value;
+  if(amount){
+    window.open(`upi://pay?pa=temple@upi&pn=Temple&am=${amount}&cu=INR`);
+  }
+}
+
+// ===== LOAD =====
+window.onload=function(){
+  loadDonations();
+  loadGallery();
+};
+
+</script>
+
+</body>
+</html>
